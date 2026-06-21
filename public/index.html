@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inscrição — IA que Pensa Comigo</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #080E1A; --blue: #0F2440; --mid: #1A4A7A;
+    --sky: #4FA3D1; --gold: #E8A000; --gold-light: #FFF3D0;
+    --white: #FAFAFA; --off: #F0F4FA; --gray: #8A98A8;
+    --success: #1E7C45; --dark: #1A1A1A;
+    --cyan: #22D3EE;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--navy); color: var(--white); min-height: 100vh; overflow-x: hidden; }
+
+  .bg-wrap { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+  .bg-base {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 90% 70% at 20% 20%, #0F244055 0%, transparent 70%),
+      radial-gradient(ellipse 70% 90% at 90% 80%, #1A4A7A30 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, #E8A00006 0%, transparent 70%);
+  }
+  .bg-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 80px 80px;
+  }
+
+  /* ── Circuit traces ── */
+  .bg-circuit::before, .bg-circuit::after {
+    content: ''; position: absolute;
+    background: repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(79,163,209,0.06) 40px, rgba(79,163,209,0.06) 42px, transparent 42px, transparent 80px);
+    width: 300px; height: 2px; border-radius: 1px;
+  }
+  .bg-circuit::before { top: 18%; left: 5%; width: 250px; transform: rotate(-5deg); }
+  .bg-circuit::after { bottom: 22%; right: 8%; width: 200px; transform: rotate(8deg); }
+  .bg-circuit .trace1, .bg-circuit .trace2, .bg-circuit .trace3, .bg-circuit .trace4 {
+    position: absolute; height: 2px; border-radius: 1px;
+    background: linear-gradient(90deg, transparent, rgba(79,163,209,0.08) 20%, rgba(79,163,209,0.08) 80%, transparent);
+  }
+  .bg-circuit .trace1 { top: 35%; left: -5%; width: 280px; }
+  .bg-circuit .trace2 { bottom: 40%; right: -3%; width: 200px; }
+  .bg-circuit .trace3 { top: 60%; left: -2%; width: 150px; transform: rotate(-3deg); }
+  .bg-circuit .trace4 { bottom: 15%; left: 15%; width: 180px; transform: rotate(2deg); }
+  .bg-circuit .dot {
+    position: absolute; width: 4px; height: 4px; border-radius: 50%;
+    background: var(--cyan); opacity: 0.25; box-shadow: 0 0 6px var(--cyan);
+  }
+  .bg-circuit .dot:nth-child(5) { top: 35%; left: 25%; }
+  .bg-circuit .dot:nth-child(6) { bottom: 40%; right: 15%; }
+  .bg-circuit .dot:nth-child(7) { top: 60%; left: 12%; }
+  .bg-circuit .dot:nth-child(8) { bottom: 15%; left: 30%; }
+
+  /* ── Brain AI ── */
+  .bg-brain {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none; opacity: 0.5;
+  }
+  .bg-brain svg { width: min(65vmin, 520px); height: min(65vmin, 520px); filter: drop-shadow(0 0 60px rgba(79,163,209,0.15)); }
+
+  /* ── Neural network nodes ── */
+  .bg-nodes { position: absolute; inset: 0; overflow: hidden; }
+  .bg-nodes .n {
+    position: absolute; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--sky); opacity: 0;
+    animation: nodePulse 4s ease-in-out infinite;
+    box-shadow: 0 0 12px var(--sky);
+  }
+  .bg-nodes .n::after {
+    content: ''; position: absolute;
+    width: 60px; height: 1px; top: 50%; left: 50%;
+    background: linear-gradient(90deg, rgba(79,163,209,0.2), transparent);
+    transform-origin: left center;
+  }
+  .bg-nodes .n1  { top: 12%; left: 20%; --ax: 1; --ay: 1; animation-delay: 0s; }
+  .bg-nodes .n1::after  { transform: rotate(25deg); width: 80px; }
+  .bg-nodes .n2  { top: 8%;  left: 65%; --ax: -1; --ay: 1; animation-delay: 1.2s; }
+  .bg-nodes .n2::after  { transform: rotate(-15deg); width: 70px; }
+  .bg-nodes .n3  { top: 25%; left: 80%; --ax: -1; --ay: 1; animation-delay: 2.4s; }
+  .bg-nodes .n3::after  { transform: rotate(-40deg); width: 90px; }
+  .bg-nodes .n4  { top: 40%; left: 10%; --ax: 1; --ay: -1; animation-delay: 0.8s; }
+  .bg-nodes .n4::after  { transform: rotate(35deg); width: 75px; }
+  .bg-nodes .n5  { top: 55%; left: 85%; --ax: -1; --ay: -1; animation-delay: 1.8s; }
+  .bg-nodes .n5::after  { transform: rotate(-30deg); width: 85px; }
+  .bg-nodes .n6  { top: 70%; left: 15%; --ax: 1; --ay: -1; animation-delay: 3.0s; }
+  .bg-nodes .n6::after  { transform: rotate(45deg); width: 65px; }
+  .bg-nodes .n7  { top: 78%; left: 60%; --ax: -1; --ay: -1; animation-delay: 0.5s; }
+  .bg-nodes .n7::after  { transform: rotate(-20deg); width: 70px; }
+  .bg-nodes .n8  { top: 45%; left: 50%; --ax: 1; --ay: 1; animation-delay: 1.5s; }
+  .bg-nodes .n8::after  { transform: rotate(10deg); width: 100px; }
+  @keyframes nodePulse {
+    0%, 100% { opacity: 0; transform: scale(1); }
+    20% { opacity: 0.7; }
+    40% { opacity: 0.3; transform: scale(1.3); }
+    60% { opacity: 0.5; }
+  }
+
+  /* ── Floating data particles ── */
+  .bg-particles { position: absolute; inset: 0; overflow: hidden; }
+  .bg-particles span {
+    position: absolute; display: block;
+    width: 2px; height: 2px; border-radius: 50%;
+    background: var(--cyan); opacity: 0;
+    animation: floatParticle 12s linear infinite;
+  }
+  .bg-particles .p1  { top: 20%; left: 10%; animation-delay: 0s; animation-duration: 14s; }
+  .bg-particles .p2  { top: 40%; left: 30%; animation-delay: 2s; animation-duration: 11s; }
+  .bg-particles .p3  { top: 60%; left: 70%; animation-delay: 4s; animation-duration: 13s; }
+  .bg-particles .p4  { top: 80%; left: 20%; animation-delay: 6s; animation-duration: 10s; }
+  .bg-particles .p5  { top: 30%; left: 85%; animation-delay: 1s; animation-duration: 15s; }
+  .bg-particles .p6  { top: 70%; left: 45%; animation-delay: 3s; animation-duration: 12s; }
+  .bg-particles .p7  { top: 15%; left: 50%; animation-delay: 5s; animation-duration: 11s; }
+  .bg-particles .p8  { top: 90%; left: 75%; animation-delay: 7s; animation-duration: 13s; }
+  .bg-particles .p9  { top: 50%; left: 5%;  animation-delay: 2.5s; animation-duration: 14s; }
+  .bg-particles .p10 { top: 10%; left: 90%; animation-delay: 4.5s; animation-duration: 10s; }
+  @keyframes floatParticle {
+    0% { opacity: 0; transform: translateY(0) scale(1); }
+    10% { opacity: 0.5; }
+    50% { opacity: 0.2; transform: translateY(-60px) scale(1.5); }
+    90% { opacity: 0.3; }
+    100% { opacity: 0; transform: translateY(-120px) scale(0.5); }
+  }
+
+  .page { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+
+  /* LEFT */
+  .left { padding: 60px 48px; display: flex; flex-direction: column; justify-content: center; border-right: 1px solid rgba(255,255,255,0.08); position: sticky; top: 0; height: 100vh; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(232,160,0,0.15); border: 1px solid rgba(232,160,0,0.4); border-radius: 100px; padding: 6px 14px; font-size: 11px; font-weight: 600; letter-spacing: 1.5px; color: var(--gold); text-transform: uppercase; margin-bottom: 28px; width: fit-content; animation: fadeUp 0.6s ease both; }
+  .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.8); } }
+  .course-title { font-family: 'Syne', sans-serif; font-size: clamp(36px, 4vw, 52px); font-weight: 800; line-height: 1.05; letter-spacing: -1px; margin-bottom: 16px; animation: fadeUp 0.6s 0.1s ease both; }
+  .course-title em { font-style: normal; color: var(--gold); display: block; }
+  .course-sub { font-size: 15px; font-weight: 300; color: rgba(255,255,255,0.55); line-height: 1.6; margin-bottom: 40px; animation: fadeUp 0.6s 0.2s ease both; }
+  .pills { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 44px; animation: fadeUp 0.6s 0.3s ease both; }
+  .pill { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 8px 14px; font-size: 13px; color: rgba(255,255,255,0.75); display: flex; align-items: center; gap: 6px; }
+  .pill span { color: var(--sky); font-weight: 600; }
+  .features { display: flex; flex-direction: column; gap: 14px; animation: fadeUp 0.6s 0.4s ease both; }
+  .feat { display: flex; align-items: flex-start; gap: 12px; }
+  .feat-icon { width: 28px; height: 28px; border-radius: 6px; background: linear-gradient(135deg, var(--mid), var(--sky)); display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; margin-top: 1px; }
+  .feat-text { font-size: 13.5px; line-height: 1.5; color: rgba(255,255,255,0.7); }
+  .feat-text strong { color: var(--white); display: block; }
+  .price-row { margin-top: 44px; padding-top: 32px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 20px; animation: fadeUp 0.6s 0.5s ease both; }
+  .price-big { font-family: 'Syne', sans-serif; font-size: 44px; font-weight: 800; color: var(--gold); line-height: 1; }
+  .price-big small { font-size: 18px; font-weight: 600; vertical-align: super; }
+  .price-desc { font-size: 12px; color: rgba(255,255,255,0.4); line-height: 1.5; }
+
+  /* RIGHT */
+  .right { padding: 60px 48px; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; }
+  .form-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 40px; backdrop-filter: blur(20px); animation: fadeUp 0.7s 0.2s ease both; }
+  .form-header { margin-bottom: 32px; }
+  .form-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .form-sub { font-size: 13px; color: var(--gray); }
+  .form-group { margin-bottom: 20px; }
+  label { display: block; font-size: 12px; font-weight: 500; letter-spacing: 0.8px; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 8px; }
+  label .req { color: var(--gold); margin-left: 2px; }
+  input, select, textarea { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 13px 16px; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--white); outline: none; transition: border-color 0.2s, background 0.2s, box-shadow 0.2s; -webkit-appearance: none; }
+  input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.2); }
+  input:focus, select:focus, textarea:focus { border-color: var(--sky); background: rgba(79,163,209,0.08); box-shadow: 0 0 0 3px rgba(79,163,209,0.12); }
+  input.error, select.error { border-color: #E85050; }
+  select option { background: var(--navy); color: var(--white); }
+  textarea { resize: vertical; min-height: 80px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .check-group { display: flex; flex-direction: column; gap: 10px; }
+  .check-item { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 10px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); transition: background 0.15s, border-color 0.15s; }
+  .check-item:hover { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.16); }
+  .check-item input[type="checkbox"] { width: 16px; height: 16px; padding: 0; flex-shrink: 0; accent-color: var(--sky); cursor: pointer; }
+  .check-item span { font-size: 13.5px; color: rgba(255,255,255,0.75); }
+  .divider { height: 1px; background: rgba(255,255,255,0.08); margin: 24px 0; }
+
+  /* ── FILE INPUT ── */
+  .file-wrap { position: relative; }
+  .file-input { position: absolute; opacity: 0; width: 100%; height: 100%; top: 0; left: 0; cursor: pointer; z-index: 2; }
+  .file-label { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.06); border: 1px dashed rgba(255,255,255,0.25); border-radius: 10px; padding: 14px 16px; font-size: 13.5px; color: rgba(255,255,255,0.5); transition: border-color 0.2s, background 0.2s; }
+  .file-label.has-file { border-color: var(--sky); background: rgba(79,163,209,0.06); color: var(--white); }
+  .file-label.error { border-color: #E85050; background: rgba(232,80,80,0.06); }
+  .file-icon { font-size: 18px; flex-shrink: 0; }
+  .file-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ── LOADER ── */
+  .submit-btn { width: 100%; padding: 15px 24px; background: linear-gradient(135deg, var(--mid) 0%, var(--sky) 100%); border: none; border-radius: 10px; font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; color: white; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s; letter-spacing: 0.3px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .submit-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(46,109,164,0.4); }
+  .submit-btn:active:not(:disabled) { transform: translateY(0); }
+  .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .spinner { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── ERRO GLOBAL ── */
+  .global-error { display: none; background: rgba(232,80,80,0.12); border: 1px solid rgba(232,80,80,0.3); border-radius: 10px; padding: 12px 16px; font-size: 13px; color: #FF9090; margin-top: 12px; text-align: center; }
+
+  .privacy-note { margin-top: 12px; font-size: 11.5px; color: rgba(255,255,255,0.3); text-align: center; line-height: 1.5; }
+  .error-msg { font-size: 11.5px; color: #FF7070; margin-top: 5px; display: none; }
+
+  /* SUCCESS */
+  .success-screen { display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 60px 40px; animation: fadeUp 0.5s ease; }
+  .success-icon { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--success), #34D399); display: flex; align-items: center; justify-content: center; font-size: 36px; margin: 0 auto 24px; animation: successPulse 1s ease 0.3s both; }
+  @keyframes successPulse { 0% { box-shadow: 0 0 0 0 rgba(30,124,69,0.5); } 100% { box-shadow: 0 0 0 32px rgba(30,124,69,0); } }
+  .success-title { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; margin-bottom: 12px; }
+  .success-msg { font-size: 15px; color: rgba(255,255,255,0.55); line-height: 1.7; max-width: 320px; }
+  .success-data { margin-top: 32px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 20px 28px; font-size: 14px; color: rgba(255,255,255,0.7); line-height: 2; }
+  .success-data strong { color: var(--gold); }
+  .notion-badge { margin-top: 20px; display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: rgba(255,255,255,0.3); }
+  .notion-badge::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 900px) {
+    .page { grid-template-columns: 1fr; }
+    .left { position: static; height: auto; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.08); padding: 40px 24px; }
+    .right { padding: 40px 24px; }
+    .form-card { padding: 28px 20px; }
+    .form-row { grid-template-columns: 1fr; }
+    .price-row { flex-direction: column; align-items: flex-start; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-wrap">
+  <div class="bg-base"></div>
+  <div class="bg-grid"></div>
+  <div class="bg-circuit">
+    <div class="trace1"></div>
+    <div class="trace2"></div>
+    <div class="trace3"></div>
+    <div class="trace4"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+  </div>
+  <div class="bg-brain">
+    <svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="brainGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#4FA3D1" stop-opacity="0.15"/>
+          <stop offset="60%" stop-color="#4FA3D1" stop-opacity="0.05"/>
+          <stop offset="100%" stop-color="#4FA3D1" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="400" height="400" fill="url(#brainGlow)"/>
+      <path d="M200 70 C140 65 60 95 60 170 C60 230 100 280 155 310 C170 318 180 322 178 315 C176 308 170 295 165 275 C152 240 148 210 160 180 C172 150 195 130 215 138 C225 142 230 155 225 168 C220 180 210 195 208 220 C206 245 212 275 225 300 C230 312 235 325 230 330 C225 335 210 328 195 315 C155 290 125 255 115 215 C105 175 115 140 140 115 C158 97 180 88 200 85" stroke="#4FA3D1" stroke-width="2" stroke-opacity="0.35" fill="none"/>
+      <path d="M200 70 C260 65 340 95 340 170 C340 230 300 280 245 310 C230 318 220 322 222 315 C224 308 230 295 235 275 C248 240 252 210 240 180 C228 150 205 130 185 138 C175 142 170 155 175 168 C180 180 190 195 192 220 C194 245 188 275 175 300 C170 312 165 325 170 330 C175 335 190 328 205 315 C245 290 275 255 285 215 C295 175 285 140 260 115 C242 97 220 88 200 85" stroke="#4FA3D1" stroke-width="2" stroke-opacity="0.35" fill="none"/>
+      <path d="M195 260 C190 275 185 285 200 295 C215 285 210 275 205 260" stroke="#4FA3D1" stroke-width="1.5" stroke-opacity="0.25" fill="none"/>
+      <path d="M195 295 C197 315 199 330 200 340 C201 330 203 315 205 295" stroke="#4FA3D1" stroke-width="1.5" stroke-opacity="0.2" fill="none"/>
+      <path d="M160 160 Q180 150 200 155" stroke="#4FA3D1" stroke-width="1.5" stroke-opacity="0.2" fill="none" stroke-dasharray="3 6"/>
+      <path d="M200 155 Q220 150 240 160" stroke="#4FA3D1" stroke-width="1.5" stroke-opacity="0.2" fill="none" stroke-dasharray="3 6"/>
+      <path d="M145 195 Q170 180 200 185" stroke="#4FA3D1" stroke-width="1.5" stroke-opacity="0.15" fill="none" stroke-dasharray="2 8"/>
+      <path d="M200 185 Q230 180 255 195" stroke="#4FA3D1" stroke-width="1.5" stroke-opacity="0.15" fill="none" stroke-dasharray="2 8"/>
+      <g fill="#E8A000" fill-opacity="0.15">
+        <circle cx="185" cy="155" r="4"/>
+        <circle cx="215" cy="155" r="4"/>
+        <circle cx="200" cy="200" r="3"/>
+      </g>
+      <g fill="#4FA3D1" fill-opacity="0.3">
+        <circle cx="160" cy="135" r="2.5"/>
+        <circle cx="240" cy="135" r="2.5"/>
+        <circle cx="145" cy="175" r="2"/>
+        <circle cx="255" cy="175" r="2"/>
+        <circle cx="200" cy="120" r="2"/>
+      </g>
+    </svg>
+  </div>
+  <div class="bg-nodes">
+    <div class="n n1"></div>
+    <div class="n n2"></div>
+    <div class="n n3"></div>
+    <div class="n n4"></div>
+    <div class="n n5"></div>
+    <div class="n n6"></div>
+    <div class="n n7"></div>
+    <div class="n n8"></div>
+  </div>
+  <div class="bg-particles">
+    <span class="p1"></span><span class="p2"></span><span class="p3"></span>
+    <span class="p4"></span><span class="p5"></span><span class="p6"></span>
+    <span class="p7"></span><span class="p8"></span><span class="p9"></span>
+    <span class="p10"></span>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- LEFT -->
+  <div class="left">
+    <div class="badge">Inscrições abertas</div>
+    <h1 class="course-title">IA que<br><em>Pensa Comigo</em></h1>
+    <p class="course-sub">Produção Acadêmica com IA<br>Sem Marcas, Sem Plágio, Sem Rodeios</p>
+    <div class="pills">
+      <div class="pill">📅 <span>6 aulas</span></div>
+      <div class="pill">⏱ <span>2h por aula</span></div>
+      <div class="pill">📋 <span>12h de formação</span></div>
+      <div class="pill">🎓 <span>Certificado incluso</span></div>
+    </div>
+    <div class="features">
+      <div class="feat"><div class="feat-icon">📝</div><div class="feat-text"><strong>Artigos, TCC, dissertação e tese</strong>Produza trabalhos acadêmicos publicáveis com IA sem marca de detecção</div></div>
+      <div class="feat"><div class="feat-icon">🔍</div><div class="feat-text"><strong>Curadoria e revisão anti-detecção</strong>Aprenda a revisar o texto gerado por IA para não ser detectado</div></div>
+      <div class="feat"><div class="feat-icon">⚡</div><div class="feat-text"><strong>IA prática e direto ao ponto</strong>6 aulas mão na massa sem teoria desnecessária nem rodeios</div></div>
+      <div class="feat"><div class="feat-icon">🛡️</div><div class="feat-text"><strong>Zero plágio, zero marca d'água</strong>Produção ética e original com curadoria profissional</div></div>
+    </div>
+    <div class="price-row">
+      <div class="price-big"><small>R$</small> 50</div>
+      <div class="price-desc">investimento único<br>para as 6 aulas práticas<br>+ certificado de conclusão</div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right">
+    <div class="form-card" id="formCard">
+      <div class="form-header">
+        <div class="form-title">Garanta sua vaga</div>
+        <div class="form-sub">Preencha os dados abaixo — sua inscrição vai direto para o Notion</div>
+      </div>
+
+      <form id="inscricaoForm" novalidate>
+
+        <div class="form-group">
+          <label>Nome completo <span class="req">*</span></label>
+          <input type="text" id="nome" placeholder="Seu nome completo" required>
+          <div class="error-msg" id="nomeErr">Informe nome e sobrenome.</div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>E-mail <span class="req">*</span></label>
+            <input type="email" id="email" placeholder="seu@email.com" required>
+            <div class="error-msg" id="emailErr">Informe um e-mail válido.</div>
+          </div>
+          <div class="form-group">
+            <label>WhatsApp <span class="req">*</span></label>
+            <input type="tel" id="whatsapp" placeholder="(00) 00000-0000" required>
+            <div class="error-msg" id="whatsappErr">Informe seu WhatsApp.</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Nível de formação <span class="req">*</span></label>
+          <select id="nivel" required>
+            <option value="">Selecione...</option>
+            <option>Ensino Médio completo</option>
+            <option>Graduação em andamento</option>
+            <option>Graduação completa</option>
+            <option>Especialização / MBA</option>
+            <option>Mestrado em andamento</option>
+            <option>Mestrado completo</option>
+            <option>Doutorado em andamento</option>
+            <option>Doutorado completo</option>
+          </select>
+          <div class="error-msg" id="nivelErr">Selecione seu nível de formação.</div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Área de atuação <span class="req">*</span></label>
+            <select id="area" required>
+              <option value="">Selecione...</option>
+              <option>Ciências Humanas</option>
+              <option>Ciências Sociais</option>
+              <option>Linguística / Letras</option>
+              <option>Educação / Pedagogia</option>
+              <option>Saúde</option>
+              <option>Exatas / Tecnologia</option>
+              <option>Direito</option>
+              <option>Comunicação / Artes</option>
+              <option>Outra</option>
+            </select>
+            <div class="error-msg" id="areaErr">Selecione sua área.</div>
+          </div>
+          <div class="form-group">
+            <label>Ocupação atual</label>
+            <select id="ocupacao">
+              <option value="">Selecione...</option>
+              <option>Estudante</option>
+              <option>Professor(a)</option>
+              <option>Pesquisador(a)</option>
+              <option>Professor(a) e Pesquisador(a)</option>
+              <option>Profissional liberal</option>
+              <option>Outro</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Experiência com IA</label>
+          <select id="exp">
+            <option value="">Selecione...</option>
+            <option>Nenhuma — nunca usei</option>
+            <option>Básica — uso esporadicamente</option>
+            <option>Intermediária — uso com regularidade</option>
+            <option>Avançada — uso com método e técnica</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>O que mais te interessa no curso?</label>
+          <div class="check-group">
+            <label class="check-item"><input type="checkbox" name="interesse" value="Ética e integridade acadêmica"> <span>Ética e integridade acadêmica</span></label>
+            <label class="check-item"><input type="checkbox" name="interesse" value="Engenharia de prompts profissionais"> <span>Engenharia de prompts profissionais</span></label>
+            <label class="check-item"><input type="checkbox" name="interesse" value="IA na escrita acadêmica"> <span>IA na escrita acadêmica</span></label>
+            <label class="check-item"><input type="checkbox" name="interesse" value="Criação de materiais didáticos"> <span>Criação de materiais didáticos</span></label>
+            <label class="check-item"><input type="checkbox" name="interesse" value="Prompt Portfolio pessoal"> <span>Prompt Portfolio pessoal</span></label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Como ficou sabendo do curso?</label>
+          <select id="canal">
+            <option value="">Selecione...</option>
+            <option>Instagram</option>
+            <option>WhatsApp (grupo)</option>
+            <option>WhatsApp (indicação pessoal)</option>
+            <option>LinkedIn</option>
+            <option>TikTok</option>
+            <option>YouTube</option>
+            <option>Indicação de amigo/colega</option>
+            <option>Outro</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Observações (opcional)</label>
+          <textarea id="obs" placeholder="Alguma dúvida, contexto ou expectativa..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="check-item" style="border-color:rgba(232,160,0,0.2);background:rgba(232,160,0,0.04);">
+            <input type="checkbox" id="termos" required>
+            <span>Concordo em receber informações sobre o curso por e-mail e WhatsApp <span class="req">*</span></span>
+          </label>
+          <div class="error-msg" id="termosErr">Você precisa concordar para prosseguir.</div>
+        </div>
+
+        <div class="form-group">
+          <label>Comprovante de pagamento <span class="req">*</span></label>
+          <div class="file-wrap">
+            <input type="file" id="comprovante" class="file-input" accept=".png,.jpg,.jpeg,.pdf,.webp" required>
+            <div class="file-label" id="fileLabel">
+              <span class="file-icon">📎</span>
+              <span class="file-name" id="fileName">Clique para selecionar (PNG, JPG, PDF, WEBP)</span>
+            </div>
+          </div>
+          <div class="error-msg" id="comprovanteErr">Selecione o comprovante de pagamento.</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">
+          <div class="spinner" id="spinner"></div>
+          <span id="btnText">Confirmar Inscrição →</span>
+        </button>
+
+        <div class="global-error" id="globalErr"></div>
+
+        <div class="privacy-note">
+          Seus dados são salvos diretamente no Notion e usados apenas para gestão do curso.
+        </div>
+      </form>
+    </div>
+
+    <div class="success-screen" id="successScreen">
+      <div class="success-icon">✓</div>
+      <div class="success-title">Inscrição confirmada!</div>
+      <div class="success-msg">Sua inscrição foi registrada. Em breve você receberá mais informações no WhatsApp e no e-mail.</div>
+      <div class="success-data" id="successData"></div>
+      <a id="downloadLink" style="display:none;margin-top:16px;padding:10px 20px;background:linear-gradient(135deg,var(--mid),var(--sky));border-radius:8px;color:white;text-decoration:none;font-size:14px;font-weight:600" href="#" target="_blank">📄 Baixar comprovante PDF</a>
+      <div class="notion-badge">Salvo no Notion com sucesso</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── URL do backend — altere para produção se necessário ──
+  const API_URL = 'http://localhost:3000/inscrever';
+
+  // Máscara WhatsApp
+  document.getElementById('whatsapp').addEventListener('input', function(e) {
+    let v = e.target.value.replace(/\D/g,'').slice(0,11);
+    if (v.length > 6) v = `(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`;
+    else if (v.length > 2) v = `(${v.slice(0,2)}) ${v.slice(2)}`;
+    else if (v.length > 0) v = `(${v}`;
+    e.target.value = v;
+  });
+
+  // Nome do arquivo
+  document.getElementById('comprovante').addEventListener('change', function() {
+    const label = document.getElementById('fileLabel');
+    const name = document.getElementById('fileName');
+    const err = document.getElementById('comprovanteErr');
+    if (this.files.length) {
+      name.textContent = this.files[0].name;
+      label.classList.add('has-file');
+      label.classList.remove('error');
+      err.style.display = 'none';
+    } else {
+      name.textContent = 'Clique para selecionar (PNG, JPG, PDF, WEBP)';
+      label.classList.remove('has-file');
+    }
+  });
+
+  // Validação
+  function validate() {
+    let valid = true;
+    const fields = [
+      { id: 'nome', err: 'nomeErr', check: v => v.trim().split(' ').length >= 2 },
+      { id: 'email', err: 'emailErr', check: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
+      { id: 'whatsapp', err: 'whatsappErr', check: v => v.replace(/\D/g,'').length >= 10 },
+      { id: 'nivel', err: 'nivelErr', check: v => v !== '' },
+      { id: 'area', err: 'areaErr', check: v => v !== '' },
+    ];
+    fields.forEach(f => {
+      const el = document.getElementById(f.id);
+      const err = document.getElementById(f.err);
+      if (!f.check(el.value)) { el.classList.add('error'); err.style.display = 'block'; valid = false; }
+      else { el.classList.remove('error'); err.style.display = 'none'; }
+    });
+    const termos = document.getElementById('termos');
+    const termosErr = document.getElementById('termosErr');
+    if (!termos.checked) { termosErr.style.display = 'block'; valid = false; }
+    else { termosErr.style.display = 'none'; }
+    const comprovante = document.getElementById('comprovante');
+    const comprovanteErr = document.getElementById('comprovanteErr');
+    if (!comprovante.files.length) {
+      document.getElementById('fileLabel').classList.add('error');
+      comprovanteErr.style.display = 'block';
+      valid = false;
+    } else {
+      document.getElementById('fileLabel').classList.remove('error');
+      comprovanteErr.style.display = 'none';
+    }
+    return valid;
+  }
+
+  // Submit
+  document.getElementById('inscricaoForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    if (!validate()) return;
+
+    const btn = document.getElementById('submitBtn');
+    const spinner = document.getElementById('spinner');
+    const btnText = document.getElementById('btnText');
+    const globalErr = document.getElementById('globalErr');
+
+    btn.disabled = true;
+    spinner.style.display = 'block';
+    btnText.textContent = 'Enviando...';
+    globalErr.style.display = 'none';
+
+    const interesses = [...document.querySelectorAll('input[name="interesse"]:checked')]
+      .map(el => el.value).join(', ');
+
+    const formData = new FormData();
+    formData.append('nome', document.getElementById('nome').value.trim());
+    formData.append('email', document.getElementById('email').value.trim());
+    formData.append('whatsapp', document.getElementById('whatsapp').value);
+    formData.append('nivel', document.getElementById('nivel').value);
+    formData.append('area', document.getElementById('area').value);
+    formData.append('ocupacao', document.getElementById('ocupacao').value);
+    formData.append('experiencia', document.getElementById('exp').value);
+    formData.append('interesses', interesses);
+    formData.append('canal', document.getElementById('canal').value);
+    formData.append('obs', document.getElementById('obs').value.trim());
+    formData.append('comprovante', document.getElementById('comprovante').files[0]);
+
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: formData
+      });
+      const data = await res.json();
+
+      if (!res.ok || !data.ok) throw new Error(data.erro || 'Erro desconhecido');
+
+      // Sucesso
+      document.getElementById('formCard').style.display = 'none';
+      const success = document.getElementById('successScreen');
+      success.style.display = 'flex';
+      document.getElementById('successData').innerHTML = `
+        <strong>Nome:</strong> ${formData.get('nome')}<br>
+        <strong>E-mail:</strong> ${formData.get('email')}<br>
+        <strong>WhatsApp:</strong> ${formData.get('whatsapp')}<br>
+        <strong>Área:</strong> ${formData.get('area')}<br>
+        <strong>Inscrição em:</strong> ${new Date().toLocaleDateString('pt-BR', { day:'2-digit', month:'long', year:'numeric' })}
+      `;
+      if (data.pdf) {
+        const link = document.getElementById('downloadLink');
+        const byteChars = atob(data.pdf);
+        const byteArr = new Uint8Array(byteChars.length);
+        for (let i = 0; i < byteChars.length; i++) byteArr[i] = byteChars.charCodeAt(i);
+        const blob = new Blob([byteArr], { type: 'application/pdf' });
+        link.href = URL.createObjectURL(blob);
+        link.download = 'comprovante-inscricao.pdf';
+        link.style.display = 'inline-block';
+      }
+    } catch (err) {
+      globalErr.textContent = err.message || 'Erro ao enviar inscrição. Verifique sua conexão e tente novamente.';
+      globalErr.style.display = 'block';
+      btn.disabled = false;
+      spinner.style.display = 'none';
+      btnText.textContent = 'Confirmar Inscrição →';
+    }
+  });
+
+  // Limpar erros ao digitar
+  ['nome','email','whatsapp','nivel','area'].forEach(id => {
+    document.getElementById(id).addEventListener('input', function() {
+      this.classList.remove('error');
+      document.getElementById(id + 'Err').style.display = 'none';
+    });
+  });
+</script>
+</body>
+</html>
