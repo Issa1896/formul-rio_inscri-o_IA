@@ -1,0 +1,26 @@
+{
+  "name": "minicurso-inscricao",
+  "version": "1.0.0",
+  "description": "Sistema de inscrições com integração Notion — Minicurso IA que Pensa Comigo",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "npx nodemon server.js",
+    "test": "node -e \"require(\"./server.js\")\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@notionhq/client": "^5.22.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "multer": "^2.0.0",
+    "nodemailer": "^8.0.11",
+    "pdfkit": "^0.19.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
